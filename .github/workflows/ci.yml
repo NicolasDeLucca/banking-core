@@ -97,7 +97,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       # Not pushed anywhere (no registry decision has been made for this
       # project) - this job exists to catch a broken Dockerfile/build in CI,
