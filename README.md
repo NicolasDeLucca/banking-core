@@ -131,6 +131,10 @@ setter.
   balance mutations — two simultaneous withdrawals on the same account
   can't both succeed and silently overdraw it; the loser gets a `409` and
   is expected to retry.
+- Deposit/withdraw/transfer amounts are capped at 1,000,000 per request
+  (`@DecimalMax`, `AmountLimits`) — an arbitrary but deliberate ceiling, not
+  a business requirement being enforced; without one, a valid session could
+  submit an unbounded `BigDecimal` in a single request.
 
 ## Security
 
@@ -381,7 +385,7 @@ mvn test
   carrying a unique `X-Request-Id`, including ones Spring Security rejects
   before reaching a controller.
 
-85 tests, all against H2, so `mvn test` never needs Docker or a real
+86 tests, all against H2, so `mvn test` never needs Docker or a real
 database. ~98% line coverage as of the last pass — a byproduct of testing
 every branch that matters, not a target chased for its own sake; a few
 points are deliberately left uncovered (the `main()` bootstrap method,
@@ -421,9 +425,14 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs
 on every push/PR to `master`/`develop`: `mvn verify` (build, test, PMD,
 coverage) with dependency caching, JUnit results annotated on the run,
 coverage commented on PRs, all three reports uploaded as artifacts, and a
-separate job that builds the Docker image (layer-cached) to catch
-`Dockerfile` regressions. Can also be triggered manually via
+separate job that builds *both* Docker images (backend and frontend,
+layer-cached, each tagged with the commit SHA and branch name via
+`docker/metadata-action` rather than a static tag) to catch a `Dockerfile`
+regression in either one — neither image is pushed anywhere; no registry
+has been set up for this project. Can also be triggered manually via
 `workflow_dispatch`.
+[`dependabot.yml`](.github/dependabot.yml) opens a weekly PR for outdated
+Maven, npm, or GitHub Actions dependencies.
 
 ## Design decisions & known trade-offs
 
