@@ -109,7 +109,7 @@ jobs:
       # which commit produced it.
       - name: Docker metadata (backend)
         id: meta-app
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: banking-core-app
           tags: |
@@ -128,7 +128,7 @@ jobs:
 
       - name: Docker metadata (frontend)
         id: meta-frontend
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: banking-core-frontend
           tags: |
